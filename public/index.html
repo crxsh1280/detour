@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Detour — a web relay with three engines</title>
+		<meta
+			name="description"
+			content="Detour is a browser-based web proxy with three engines: Scramjet, Ultraviolet and Stomp."
+		/>
+		<meta name="theme-color" content="#f2ede2" />
+		<link
+			rel="icon"
+			href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23151513'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f2ede2' stroke-width='3.2' stroke-linecap='square'/%3E%3C/svg%3E"
+		/>
+		<link rel="stylesheet" href="/styles.css" />
+	</head>
+	<body>
+		<a class="skip-link" href="#search-input">Skip to address bar</a>
+
+		<div class="app">
+			<header class="topbar">
+				<button class="brand" id="brand" type="button" aria-label="Detour home">
+					<span class="brand-mark" aria-hidden="true">
+						<svg viewBox="0 0 32 32">
+							<path
+								d="M7 23V9l18 14V9"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="3.2"
+								stroke-linecap="square"
+							/>
+						</svg>
+					</span>
+					<span class="brand-text">
+						<span class="brand-name">Detour</span>
+						<span class="brand-sub">web relay</span>
+					</span>
+				</button>
+
+				<nav class="engines" role="tablist" aria-label="Proxy engine">
+					<button
+						class="engine-tab is-active"
+						id="tab-scramjet"
+						type="button"
+						role="tab"
+						aria-selected="true"
+						aria-controls="panel-scramjet"
+						data-engine="scramjet"
+					>
+						<span class="tab-index">01</span>Scramjet
+					</button>
+					<button
+						class="engine-tab"
+						id="tab-ultraviolet"
+						type="button"
+						role="tab"
+						aria-selected="false"
+						aria-controls="panel-ultraviolet"
+						data-engine="ultraviolet"
+						tabindex="-1"
+					>
+						<span class="tab-index">02</span>Ultraviolet
+					</button>
+					<button
+						class="engine-tab"
+						id="tab-stomp"
+						type="button"
+						role="tab"
+						aria-selected="false"
+						aria-controls="panel-stomp"
+						data-engine="stomp"
+						tabindex="-1"
+					>
+						<span class="tab-index">03</span>Stomp
+					</button>
+				</nav>
+
+				<div class="status" id="status" data-state="idle" role="status" aria-live="polite">
+					<span class="status-dot" aria-hidden="true"></span>
+					<span id="status-text">Standby</span>
+				</div>
+			</header>
+
+			<section class="browser-bar" aria-label="Browser controls">
+				<div class="nav-buttons">
+					<button class="icon-btn" id="back" type="button" aria-label="Back" title="Back" disabled>
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M19 12H5m0 0 6-6m-6 6 6 6" />
+						</svg>
+					</button>
+					<button class="icon-btn" id="forward" type="button" aria-label="Forward" title="Forward" disabled>
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M5 12h14m0 0-6-6m6 6-6 6" />
+						</svg>
+					</button>
+					<button class="icon-btn" id="reload" type="button" aria-label="Reload" title="Reload" disabled>
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M20 11a8 8 0 1 0-2.35 6.35M20 4v7h-7" />
+						</svg>
+					</button>
+					<button class="icon-btn" id="home" type="button" aria-label="Home" title="Home">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10" />
+						</svg>
+					</button>
+				</div>
+
+				<form class="address-form" id="address-form" autocomplete="off">
+					<span class="address-icon" aria-hidden="true">
+						<svg viewBox="0 0 24 24">
+							<circle cx="12" cy="12" r="9" />
+							<path d="M3 12h18M12 3c2.6 2.5 4 5.5 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.5-4-9s1.4-6.5 4-9Z" />
+						</svg>
+					</span>
+					<label class="visually-hidden" for="address">Search or enter a web address</label>
+					<input
+						id="address"
+						name="address"
+						type="text"
+						inputmode="url"
+						placeholder="Search or paste a link"
+						autocomplete="off"
+						autocapitalize="off"
+						spellcheck="false"
+					/>
+					<button class="go-btn" type="submit">
+						Go
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M5 12h13m0 0-5-5m5 5-5 5" />
+						</svg>
+					</button>
+				</form>
+			</section>
+
+			<main id="main">
+				<section class="home-view" id="home-view" aria-labelledby="hero-title">
+					<div class="hero">
+						<p class="eyebrow"><span></span>Three engines. One way through.</p>
+						<h1 id="hero-title">Take the <em>long way</em> round.</h1>
+						<p class="lede">
+							Detour opens websites through an interception proxy in your browser.
+							Pick an engine, enter an address, and the page is rewritten on the
+							way in.
+						</p>
+
+						<form class="search-box" id="search-form" autocomplete="off">
+							<span class="search-icon" aria-hidden="true">
+								<svg viewBox="0 0 24 24">
+									<circle cx="11" cy="11" r="7" />
+									<path d="m16.5 16.5 4.2 4.2" />
+								</svg>
+							</span>
+							<label class="visually-hidden" for="search-input">Search the web or enter a URL</label>
+							<input
+								id="search-input"
+								name="q"
+								type="text"
+								placeholder="Search the web or paste a URL"
+								autocomplete="off"
+								autocapitalize="off"
+								spellcheck="false"
+							/>
+							<button type="submit" aria-label="Open address">
+								<svg viewBox="0 0 24 24" aria-hidden="true">
+									<path d="M5 12h13m0 0-5-5m5 5-5 5" />
+								</svg>
+							</button>
+						</form>
+
+						<div class="quick">
+							<span class="quick-label">Try</span>
+							<button type="button" data-url="https://en.wikipedia.org/wiki/Web_proxy">
+								Wikipedia
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7m0 0H9m8 0v8" /></svg>
+							</button>
+							<button type="button" data-url="https://news.ycombinator.com/">
+								Hacker News
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7m0 0H9m8 0v8" /></svg>
+							</button>
+							<button type="button" data-url="https://example.com/">
+								Example
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7m0 0H9m8 0v8" /></svg>
+							</button>
+							<button type="button" data-url="https://duckduckgo.com/">
+								DuckDuckGo
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7m0 0H9m8 0v8" /></svg>
+							</button>
+						</div>
+
+						<div class="error-banner" id="error-banner" role="alert" hidden>
+							<div class="error-mark" aria-hidden="true">!</div>
+							<div>
+								<strong id="error-title">The engine could not start.</strong>
+								<span id="error-message"></span>
+							</div>
+						</div>
+
+						<div class="resource-notice" id="resource-notice" role="status" hidden>
+							<span class="resource-notice-mark" aria-hidden="true">!</span>
+							<span id="resource-notice-text"></span>
+							<button class="resource-notice-dismiss" id="resource-notice-dismiss" type="button" aria-label="Dismiss">&times;</button>
+						</div>
+					</div>
+
+					<aside class="engine-card" aria-live="polite">
+						<div class="card-head">
+							<span class="card-kicker">Selected engine</span>
+							<span class="card-num" id="engine-number">01</span>
+						</div>
+						<h2 id="engine-title">Scramjet</h2>
+						<p id="engine-desc">
+							A modern interception proxy with a Rust rewriter compiled to
+							WebAssembly. Built for JavaScript-heavy sites.
+						</p>
+						<dl class="specs">
+							<div>
+								<dt>Rewriter</dt>
+								<dd id="spec-rewriter">Rust → WebAssembly</dd>
+							</div>
+							<div>
+								<dt>Transport</dt>
+								<dd id="spec-transport">libcurl + Wisp</dd>
+							</div>
+							<div>
+								<dt>Best for</dt>
+								<dd id="spec-best">Complex apps</dd>
+							</div>
+						</dl>
+						<div class="card-foot">
+							<span class="pulse" aria-hidden="true"></span>
+							<span id="engine-foot">Recommended default</span>
+						</div>
+					</aside>
+
+					<p class="footnote">
+						Pages are rewritten in your browser. This server only relays the
+						connection. Do not enter passwords you would not trust to a proxy.
+					</p>
+				</section>
+
+				<section class="workspace" id="workspace" hidden>
+					<div class="loading-bar" id="loading-bar" aria-hidden="true" hidden></div>
+					<div class="engine-panel" id="panel-scramjet" data-panel="scramjet" role="tabpanel" aria-labelledby="tab-scramjet">
+						<iframe
+							id="frame-scramjet"
+							title="Scramjet proxy view"
+							allow="clipboard-read; clipboard-write; fullscreen; autoplay; encrypted-media; picture-in-picture; geolocation; camera; microphone"
+						></iframe>
+					</div>
+					<div class="engine-panel" id="panel-ultraviolet" data-panel="ultraviolet" role="tabpanel" aria-labelledby="tab-ultraviolet" hidden>
+						<iframe
+							id="frame-ultraviolet"
+							title="Ultraviolet proxy view"
+							allow="clipboard-read; clipboard-write; fullscreen; autoplay; encrypted-media; picture-in-picture; geolocation; camera; microphone"
+						></iframe>
+					</div>
+					<div class="engine-panel" id="panel-stomp" data-panel="stomp" role="tabpanel" aria-labelledby="tab-stomp" hidden>
+						<iframe
+							id="frame-stomp"
+							title="Stomp proxy view"
+							allow="clipboard-read; clipboard-write; fullscreen; autoplay; encrypted-media; picture-in-picture; geolocation; camera; microphone"
+						></iframe>
+					</div>
+				</section>
+			</main>
+		</div>
+
+		<!-- Engine bundles expose the globals used by /app.js. Order matters. -->
+		<script src="/baremux/index.js"></script>
+		<script src="/scram/scramjet.js"></script>
+		<script src="/controller/controller.api.js"></script>
+		<script src="/utils/scramjet-utils.js"></script>
+		<script src="/libcurl/index.js"></script>
+		<script src="/uv/uv.bundle.js"></script>
+		<script src="/uv/uv.config.js"></script>
+		<script type="module" src="/app.js"></script>
+	</body>
+</html>
